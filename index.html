@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Investimentos & Anotações</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --card-hover: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-green: #10b981;
+            --accent-blue: #3b82f6;
+            --border-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 3rem 1.5rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, #38bdf8, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            margin: 1.8rem 0 0.8rem 0;
+            font-weight: 600;
+        }
+
+        .links-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .link-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.1rem 1.4rem;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        .link-card:hover {
+            background-color: var(--card-hover);
+            transform: translateY(-2px);
+            border-color: #475569;
+        }
+
+        .link-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .icon-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .icon-sheets {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+        }
+
+        .icon-excel {
+            background-color: rgba(59, 130, 246, 0.15);
+            color: var(--accent-blue);
+        }
+
+        .icon-note {
+            background-color: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+        }
+
+        .link-details h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .link-details span {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .arrow {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            transition: transform 0.2s ease;
+        }
+
+        .link-card:hover .arrow {
+            transform: translateX(4px);
+            color: var(--text-primary);
+        }
+
+        /* Formulário para adicionar novos links */
+        .add-section {
+            margin-top: 2.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .toggle-btn {
+            background: transparent;
+            border: 1px dashed var(--border-color);
+            color: var(--text-secondary);
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+        }
+
+        .add-form {
+            display: none;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 1rem;
+            background: var(--card-bg);
+            padding: 1.2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .add-form.active {
+            display: flex;
+        }
+
+        .add-form input, .add-form select {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.7rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .add-form button {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .add-form button:hover {
+            opacity: 0.9;
+        }
+
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-left: 10px;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .delete-btn:hover {
+            background: rgba(239, 68, 68, 0.15);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Central de Controle</h1>
+        <p>Acesso rápido às planilhas de investimentos e anotações</p>
+    </header>
+
+    <div class="section-title">📊 Planilhas & Carteira</div>
+    <div class="links-grid" id="planilhas-list">
+        <a href="https://docs.google.com/spreadsheets/d/1ytjoUV_9HV8vGoAH_wHr3ey84XBi63QDyp0B3TYAfsw/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="link-card">
+            <div class="link-info">
+                <div class="icon-box icon-sheets">📈</div>
+                <div class="link-details">
+                    <h3>Planilha Google Sheets</h3>
+                    <span>Controle de investimentos • Google Drive</span>
+                </div>
+            </div>
+            <span class="arrow">↗</span>
+        </a>
+
+        <a href="https://kroton-my.sharepoint.com/:x:/g/personal/hugo_conceicao_kroton_com_br/IQAnYb7UY5tCQLdGg0YzAv-rAWpOBqCZ0PKDGNL5mpsEeSc?e=52hbiJ" target="_blank" rel="noopener noreferrer" class="link-card">
+            <div class="link-info">
+                <div class="icon-box icon-excel">📑</div>
+                <div class="link-details">
+                    <h3>Planilha Excel (SharePoint)</h3>
+                    <span>Acompanhamento financeiro • OneDrive / Kroton</span>
+                </div>
+            </div>
+            <span class="arrow">↗</span>
+        </a>
+    </div>
+
+    <div class="section-title" id="notas-title" style="display: none;">📝 Anotações & Extras</div>
+    <div class="links-grid" id="notas-list"></div>
+
+    <div class="add-section">
+        <button class="toggle-btn" onclick="toggleForm()">+ Adicionar novo link de planilha ou anotação</button>
+        <form class="add-form" id="linkForm" onsubmit="addNewLink(event)">
+            <input type="text" id="linkTitle" placeholder="Nome (ex: Anotações de Estudos / Dividendos)" required>
+            <input type="text" id="linkDesc" placeholder="Descrição curta (ex: Notion, Google Docs, etc.)" required>
+            <input type="url" id="linkUrl" placeholder="Cole a URL completa (https://...)" required>
+            <select id="linkCategory">
+                <option value="planilha">Categoria: Planilhas & Carteira</option>
+                <option value="nota">Categoria: Anotações & Extras</option>
+            </select>
+            <button type="submit">Salvar Link</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleForm() {
+        document.getElementById('linkForm').classList.toggle('active');
+    }
+
+    function loadSavedLinks() {
+        const saved = JSON.parse(localStorage.getItem('customLinks') || '[]');
+        const planilhasList = document.getElementById('planilhas-list');
+        const notasList = document.getElementById('notas-list');
+        const notasTitle = document.getElementById('notas-title');
+
+        // Limpa itens dinâmicos anteriores
+        document.querySelectorAll('.dynamic-item').forEach(el => el.remove());
+
+        let hasNotas = false;
+
+        saved.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'link-card dynamic-item';
+            card.style.padding = '0';
+
+            const icon = item.category === 'planilha' ? '📊' : '📝';
+            const iconClass = item.category === 'planilha' ? 'icon-sheets' : 'icon-note';
+
+            card.innerHTML = `
+                <a href="${item.url}" target="_blank" rel="noopener noreferrer" style="display:flex; align-items:center; justify-content:space-between; width:100%; padding:1.1rem 1.4rem; text-decoration:none; color:inherit;">
+                    <div class="link-info">
+                        <div class="icon-box ${iconClass}">${icon}</div>
+                        <div class="link-details">
+                            <h3>${item.title}</h3>
+                            <span>${item.desc}</span>
+                        </div>
+                    </div>
+                    <span class="arrow">↗</span>
+                </a>
+                <button class="delete-btn" onclick="deleteLink(${index})" title="Remover">✕</button>
+            `;
+
+            if (item.category === 'planilha') {
+                planilhasList.appendChild(card);
+            } else {
+                notasList.appendChild(card);
+                hasNotas = true;
+            }
+        });
+
+        notasTitle.style.display = hasNotas ? 'block' : 'none';
+    }
+
+    function addNewLink(e) {
+        e.preventDefault();
+        const title = document.getElementById('linkTitle').value;
+        const desc = document.getElementById('linkDesc').value;
+        const url = document.getElementById('linkUrl').value;
+        const category = document.getElementById('linkCategory').value;
+
+        const saved = JSON.parse(localStorage.getItem('customLinks') || '[]');
+        saved.push({ title, desc, url, category });
+        localStorage.setItem('customLinks', JSON.stringify(saved));
+
+        document.getElementById('linkForm').reset();
+        toggleForm();
+        loadSavedLinks();
+    }
+
+    function deleteLink(index) {
+        const saved = JSON.parse(localStorage.getItem('customLinks') || '[]');
+        saved.splice(index, 1);
+        localStorage.setItem('customLinks', JSON.stringify(saved));
+        loadSavedLinks();
+    }
+
+    window.onload = loadSavedLinks;
+</script>
+
+</body>
+</html>
