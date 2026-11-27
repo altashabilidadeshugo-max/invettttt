@@ -14,6 +14,7 @@
             --accent-green: #10b981;
             --accent-blue: #3b82f6;
             --border-color: #334155;
+            --danger: #ef4444;
         }
 
         * {
@@ -33,9 +34,110 @@
             padding: 3rem 1.5rem;
         }
 
+        /* Tela de Bloqueio */
+        #login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 360px;
+            margin-top: 12vh;
+            background-color: var(--card-bg);
+            padding: 2.2rem 1.8rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        #login-screen .lock-icon {
+            font-size: 2.2rem;
+            margin-bottom: 0.8rem;
+        }
+
+        #login-screen h2 {
+            font-size: 1.3rem;
+            margin-bottom: 0.4rem;
+        }
+
+        #login-screen p {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            margin-bottom: 1.5rem;
+        }
+
+        #login-form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        #password-input {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.85rem;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            text-align: center;
+            letter-spacing: 0.3em;
+            outline: none;
+        }
+
+        #password-input:focus {
+            border-color: var(--accent-blue);
+        }
+
+        #login-btn {
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            color: white;
+            border: none;
+            padding: 0.85rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        #login-btn:hover {
+            opacity: 0.92;
+        }
+
+        #error-msg {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 0.8rem;
+            display: none;
+        }
+
+        /* Conteúdo Principal (oculto até liberar) */
         .container {
+            display: none;
             width: 100%;
             max-width: 680px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 1rem;
+        }
+
+        .lock-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .lock-btn:hover {
+            color: var(--text-primary);
+            border-color: #475569;
         }
 
         header {
@@ -145,7 +247,6 @@
             color: var(--text-primary);
         }
 
-        /* Formulário para adicionar novos links */
         .add-section {
             margin-top: 2.5rem;
             padding-top: 1.5rem;
@@ -225,7 +326,24 @@
 </head>
 <body>
 
-<div class="container">
+<!-- Tela de Senha -->
+<div id="login-screen">
+    <div class="lock-icon">🔒</div>
+    <h2>Acesso Restrito</h2>
+    <p>Digite a senha para acessar a central</p>
+    <form id="login-form" onsubmit="checkPassword(event)">
+        <input type="password" id="password-input" inputmode="numeric" placeholder="•••" autofocus required>
+        <button type="submit" id="login-btn">Desbloquear</button>
+    </form>
+    <div id="error-msg">Senha incorreta. Tente novamente.</div>
+</div>
+
+<!-- Conteúdo da Central -->
+<div class="container" id="main-content">
+    <div class="top-bar">
+        <button class="lock-btn" onclick="lockPage()">🔒 Bloquear</button>
+    </div>
+
     <header>
         <h1>Central de Controle</h1>
         <p>Acesso rápido às planilhas de investimentos e anotações</p>
@@ -275,6 +393,38 @@
 </div>
 
 <script>
+    const SENHA_CORRETA = "148";
+
+    function checkPassword(e) {
+        e.preventDefault();
+        const input = document.getElementById('password-input').value;
+        const errorMsg = document.getElementById('error-msg');
+
+        if (input === SENHA_CORRETA) {
+            sessionStorage.setItem('centralDesbloqueada', 'true');
+            unlockPage();
+        } else {
+            errorMsg.style.display = 'block';
+            document.getElementById('password-input').value = '';
+            document.getElementById('password-input').focus();
+        }
+    }
+
+    function unlockPage() {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('main-content').style.display = 'block';
+        document.getElementById('error-msg').style.display = 'none';
+        loadSavedLinks();
+    }
+
+    function lockPage() {
+        sessionStorage.removeItem('centralDesbloqueada');
+        document.getElementById('main-content').style.display = 'none';
+        document.getElementById('login-screen').style.display = 'flex';
+        document.getElementById('password-input').value = '';
+        document.getElementById('password-input').focus();
+    }
+
     function toggleForm() {
         document.getElementById('linkForm').classList.toggle('active');
     }
@@ -285,7 +435,6 @@
         const notasList = document.getElementById('notas-list');
         const notasTitle = document.getElementById('notas-title');
 
-        // Limpa itens dinâmicos anteriores
         document.querySelectorAll('.dynamic-item').forEach(el => el.remove());
 
         let hasNotas = false;
@@ -346,7 +495,11 @@
         loadSavedLinks();
     }
 
-    window.onload = loadSavedLinks;
+    window.onload = function() {
+        if (sessionStorage.getItem('centralDesbloqueada') === 'true') {
+            unlockPage();
+        }
+    };
 </script>
 
 </body>
